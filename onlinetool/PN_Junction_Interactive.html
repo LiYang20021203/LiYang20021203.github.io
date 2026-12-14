@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PN 结：扩散、漂移与载流子追踪</title>
+<style>
+:root{color-scheme:light;--paper:#f3f5f8;--ink:#172b40;--muted:#536479;--line:#d8e0e9;--blue:#0868bb;--orange:#bb560d;--field:#6d4ac5;--current:#0c7867;--card:#fff;--dock-height:88px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans CJK SC","Microsoft YaHei",sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button{min-height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:6px 12px}button:hover{background:#edf2f8}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #5279dd;outline-offset:2px}button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}p,h1,h2,h3{margin:0}a{color:#125fa9;text-underline-offset:3px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+main{width:min(1580px,calc(100% - 24px));height:calc(100dvh - var(--dock-height) - 24px);margin:8px auto 0;display:grid;grid-template-rows:auto 40px minmax(0,1fr);gap:8px;min-height:0}.app-header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px}h1{font-size:23px;line-height:1.25;letter-spacing:-.02em}.subtitle{font-size:14px;color:var(--muted);margin-top:3px}.legend{display:flex;gap:15px;align-items:center;flex-wrap:wrap;font-size:14px}.legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:23px;height:23px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-weight:650}.electron{background:var(--blue)}.hole{background:var(--orange)}.ion-square{width:26px;height:23px;border:1px solid #9da8b8;border-radius:3px;background:#e6eaf2;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-style:normal}.origin-token{font-family:ui-monospace,Consolas,monospace;font-weight:650}.chapters{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-height:0}.chapter{padding:5px 6px;white-space:nowrap;font-size:15px;line-height:1.25}.chapter b{font-weight:600}.chapter .en{display:none}.chapter .num{opacity:.65;margin-right:3px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 326px;gap:10px;min-height:0}.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:0;min-height:0;overflow:hidden}.plot-panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto}.scene-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 14px 4px}.scene-title{font-size:19px;font-weight:650;line-height:1.35}.scene-sub{font-size:14px;color:var(--muted);margin-top:2px;line-height:1.4}.phase-count{font-size:14px;color:var(--muted);white-space:nowrap;margin-top:3px}.diagram-viewport{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;align-items:center}.diagram-viewport canvas{display:block;flex:0 0 auto}.current-strip{display:flex;justify-content:center;align-items:center;gap:6px 18px;flex-wrap:wrap;min-height:34px;padding:6px 10px;border-top:1px solid #e7ecf1;font-size:14px;line-height:1.35}.current-strip .field{color:var(--field)}.current-strip .current{color:var(--current)}.current-strip strong{font-weight:650}
+.sidebar{padding:12px;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:8px}.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.step{padding:6px 5px;min-height:38px;text-align:left;font-size:14px;line-height:1.35}.step-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:4px;border-radius:50%;background:#e9edf2;color:var(--ink);font-size:13px}.step[aria-pressed="true"] .step-num{background:#fff}.explanation h2{font-size:18px;line-height:1.4;font-weight:650;margin-bottom:6px}.explanation p{font-size:15px;line-height:1.55;color:#32465c}.carrier-cards{display:grid;gap:8px}.carrier-card{display:grid;grid-template-columns:67px minmax(0,1fr);gap:7px;border-radius:8px;background:#f2f6fa;border-left:3px solid var(--blue);padding:9px 8px;font-size:14px}.carrier-card.hole-card{border-left-color:var(--orange)}.token{font-family:ui-monospace,Consolas,monospace;font-size:19px;line-height:1.3;font-weight:700}.source-label{font-size:13px;line-height:1.4;color:var(--muted);margin-top:3px}.carrier-card strong{display:block;font-size:15px;line-height:1.4;font-weight:650}.mode-label{font-size:14px;color:var(--muted);line-height:1.35;margin-top:3px}.mechanism{background:#f1eef8;border-radius:8px;padding:6px 10px;font-size:14px}.mechanism[hidden]{display:none}.mechanism h3{font-size:14px;line-height:1.4;margin-bottom:3px}.mechanism table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}.mechanism th{font-size:13px;color:var(--muted);font-weight:500}.mechanism td,.mechanism th{padding:1px 3px}.mechanism td:first-child{text-align:left;font-family:ui-monospace,Consolas,monospace;font-weight:600}.mechanism td:not(:first-child){font-size:20px;line-height:1.1}.aside-note{font-size:13px;color:var(--muted);line-height:1.5;margin-top:auto}.sidebar .more-link{align-self:flex-start;border:0;min-height:26px;padding:0;color:#125fa9;font-size:14px;background:transparent}
+.dock{position:fixed;left:12px;right:12px;bottom:8px;width:min(1580px,calc(100% - 24px));margin:auto;padding:8px 12px;border:1px solid #cfd9e5;border-radius:12px;background:#fff;box-shadow:0 3px 16px #172b4010;z-index:10;display:grid;gap:5px}.controls{display:flex;align-items:center;gap:8px;min-height:36px}.controls button{height:36px;line-height:1;padding:6px 12px}.controls .primary{min-width:100px;background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}.primary:hover{background:#30465e}.speed{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:14px}.speed select{border:1px solid var(--line);border-radius:7px;padding:4px 8px;min-height:34px;background:#fff;color:var(--ink)}.autoplay{display:flex;align-items:center;gap:5px;font-size:14px;white-space:nowrap}.autoplay input{width:17px;height:17px;accent-color:var(--ink)}.shortcut{font-size:13px;color:var(--muted)}.timeline{display:grid;grid-template-columns:70px minmax(0,1fr) 112px;align-items:center;gap:9px;height:22px}.timeline label{font-size:13px;color:var(--muted)}.timeline input{width:100%;min-width:0;margin:0;accent-color:var(--blue)}.timeline output{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+dialog{width:min(760px,calc(100vw - 28px));max-height:84dvh;overflow:auto;padding:22px;border:1px solid var(--line);border-radius:14px;color:var(--ink);background:#fff;font-size:16px;line-height:1.65}dialog::backdrop{background:#14263c66}.dialog-header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:14px}.dialog-header h2{font-size:22px}.dialog-header button{white-space:nowrap}.detail-current h3{font-size:18px;margin-bottom:8px}.takeaway{padding:12px 14px;border-left:3px solid var(--ink);background:#eef3fa;margin:12px 0 18px;font-size:15px}details{margin-top:14px}summary{cursor:pointer;font-size:17px;font-weight:600}details ul{padding-left:22px;margin:10px 0}details li{margin:9px 0}.sources{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;margin-top:12px}
+@media(min-width:1000px) and (max-height:710px){:root{--dock-height:82px}main{gap:6px;grid-template-rows:auto 36px minmax(0,1fr);height:calc(100dvh - 106px)}.app-header{min-height:37px}h1{font-size:20px}.subtitle{font-size:13px}.legend{font-size:13px;gap:11px}.scene-title{font-size:18px}.scene-header{padding:7px 11px 3px}.scene-sub{font-size:13px}.current-strip{font-size:13px;min-height:29px;padding:4px 8px;gap:5px 12px}.sidebar{gap:8px;padding:9px}.step{min-height:34px;font-size:13px}.explanation h2{font-size:17px;margin-bottom:4px}.explanation p{font-size:14px;line-height:1.45}.carrier-card{padding:6px 7px;gap:6px}.carrier-card strong{font-size:14px}.mode-label{font-size:13px}.token{font-size:18px}.carrier-cards{gap:6px}.aside-note{display:none}.mechanism{padding:6px 8px}.steps{grid-template-columns:repeat(4,1fr)}.step{text-align:center;min-height:30px}.step-label{display:none}.step-num{margin:0}.mechanism h3{display:none}.dock{padding:6px 10px;gap:4px}}
+@media(max-width:1130px) and (min-width:1000px){.workspace{grid-template-columns:minmax(0,1fr) 300px}.legend .ion-legend{display:none}.chapter{font-size:14px}}
+@media(max-width:999px){:root{--dock-height:94px}main{height:auto;min-height:0;margin:10px auto calc(var(--dock-height) + 24px);display:block}.app-header{display:block}.legend{margin-top:9px;gap:9px 15px}.chapters{grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0;gap:6px}.chapter{min-height:38px}.workspace{grid-template-columns:1fr;gap:10px}.plot-panel{display:block}.diagram-viewport{height:390px;overflow-x:auto}.sidebar{display:grid;grid-template-columns:1fr 1fr;align-items:start;overflow:visible}.steps,.explanation,.mechanism,.carrier-cards{grid-column:auto}.aside-note{display:none}.controls{flex-wrap:wrap;gap:6px}.controls button{padding:5px 9px}.shortcut{display:none}.speed{margin-left:auto}.autoplay{font-size:13px}.dock{padding:7px 9px}.timeline{grid-template-columns:58px minmax(0,1fr) 97px;gap:5px}.timeline output{font-size:12px}.scene-sub{font-size:14px}.current-strip{justify-content:flex-start}}
+@media(max-width:620px){h1{font-size:21px}.subtitle{font-size:13px}.legend .ion-legend{display:none}.chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.chapter:last-child{grid-column:1/-1}.sidebar{display:flex}.carrier-cards{width:100%}.scene-title{font-size:18px}.diagram-viewport{height:370px}.controls .primary{min-width:75px}.controls button{font-size:14px}.speed{font-size:13px}.autoplay{display:none}.help-label{font-size:13px}.timeline label{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="app-header">
+  <div><h1>PN 结 · 逐个载流子追踪</h1><p class="subtitle">左 P、右 N；<b class="origin-token">[P] / [N]</b> 固定记录来源，当前身份随所在区域更新。</p></div>
+  <div class="legend" aria-label="图例"><span><i class="dot electron">−</i>电子 e−</span><span><i class="dot hole">+</i>空穴 h+</span><span class="ion-legend"><i class="ion-square">A−</i><i class="ion-square">D+</i>固定杂质离子</span></div>
+ </header>
+ <nav class="chapters" aria-label="选择动画章节" id="chapters"></nav>
+ <div class="workspace">
+  <section class="panel plot-panel" aria-label="PN 结动画">
+   <div class="scene-header"><div><h2 class="scene-title" id="scene-title"></h2><p class="scene-sub" id="scene-sub"></p></div><span class="phase-count" id="chapter-count"></span></div>
+   <div class="diagram-viewport" id="diagram-viewport"><canvas id="diagram" role="img" aria-label="左 P 区、右 N 区的载流子输运动态示意"></canvas></div>
+   <div class="current-strip" id="current-strip"></div>
+  </section>
+  <aside class="panel sidebar" aria-label="当前步骤与载流子身份">
+   <div class="steps" id="steps" aria-label="选择本章步骤"></div>
+   <section class="explanation"><h2 id="step-title"></h2><p id="step-text"></p></section>
+   <div class="mechanism" id="mechanism-panel" hidden><h3>正偏：扩散超过反向漂移</h3><table aria-label="正偏载流子运动方向"><thead><tr><th>载流子</th><th>净扩散注入</th><th>漂移分量</th></tr></thead><tbody><tr><td>e[N]</td><td>←</td><td>→</td></tr><tr><td>h[P]</td><td>→</td><td>←</td></tr></tbody></table></div>
+   <div class="carrier-cards" id="carrier-cards"></div>
+  </aside>
+ </div>
+ <div class="sr-only" id="accessible-state" aria-live="polite"></div>
+</main>
+<section class="dock" aria-label="始终可见的播放控制">
+ <div class="controls">
+  <button class="primary" id="play" type="button" title="空格键：播放或暂停">暂停</button>
+  <button id="previous" type="button" title="左方向键：上一步">← 上一步</button><button id="next" type="button" title="右方向键：下一步">下一步 →</button>
+  <span class="shortcut">空格播放／暂停 · ← → 逐步</span>
+  <label class="speed">速度 <select id="speed"><option value="0.5">0.5 ×</option><option value="1" selected>1 ×</option><option value="1.5">1.5 ×</option></select></label>
+  <label class="autoplay"><input type="checkbox" id="auto" checked>连播</label>
+  <button id="help" class="help-label" type="button">详细说明</button>
+ </div>
+ <div class="timeline"><label for="progress">本章进度</label><input id="progress" type="range" min="0" max="1000" value="0" step="1" aria-label="拖动本章动画进度"><output id="clock" for="progress">0.0 / 12.0 s</output></div>
+</section>
+<dialog id="info-dialog" aria-labelledby="info-title">
+ <div class="dialog-header"><h2 id="info-title">详细说明</h2><button id="close-help" type="button">关闭 ×</button></div>
+ <section class="detail-current"><h3 id="detail-title"></h3><p id="detail-text"></p></section>
+ <p class="takeaway" id="takeaway"></p>
+ <details>
+ <summary>读图约定与物理模型</summary>
+ <ul>
+  <li><strong>来源标签不是新的粒子种类。</strong><span class="origin-token">e[P]</span> 与 <span class="origin-token">e[N]</span> 都是电子；中括号只用于记住动画开始时的位置。<span class="origin-token">e[光]</span>、<span class="origin-token">h[光]</span> 表示在本动画的耗尽区内产生的光生载流子。</li>
+  <li><strong>多子</strong>（Majority carrier）与<strong>少子</strong>（Minority carrier）按准中性区内的载流子种类判断。耗尽区（Depletion region）内不强行标注多子或少子；离开耗尽区后再按当地类型标注。</li>
+  <li>中性区的折线路径表示<strong>扩散</strong>（Diffusion）的随机性。展示的是成功到达结区的代表性轨迹；其他载流子可能先复合。反偏章节的耗尽区轨迹表示<strong>漂移</strong>（Drift）收集；正偏章节的跨结主轨迹表示<strong>净扩散注入</strong>（Net diffusion injection）。正偏时，扩散与反向漂移同时存在，扩散占优势。轨迹形状本身不能用来判断输运机制。</li>
+  <li>采用等掺杂、同质突变 PN 结的定性示意，低注入、未击穿；正偏处于尚未达到平带的常规范围。图中的粒子数量、耗尽宽度及动画速度没有数值比例关系。不同掺杂时，耗尽区向掺杂较低的一侧扩展更多。</li>
+  <li>反偏增大耗尽区的<strong>总电势降</strong>与总电场；同一温度、掺杂条件下的热平衡内建电势（Built-in potential，V<sub>bi</sub>）不因加上反偏而变成另一个定义。图中固定杂质格点不随载流子运动。</li>
+  <li>本动画突出理想 PN 结的少子扩散供给与漂移收集。真实器件的反偏暗电流还可能包含耗尽区热产生、陷阱辅助输运、隧穿及表面漏电。</li>
+  <li>常规电流（Conventional current）方向按正电荷运动定义：电子的电流方向与电子运动方向相反；空穴的电流方向与空穴运动方向相同。</li>
+ </ul>
+</details>
+ <div class="sources"><a href="https://ocw.mit.edu/courses/3-15-electrical-optical-magnetic-materials-and-devices-fall-2006/7cc1e94191cd88d82d1385eeac20bb98_lecture4_5_6.pdf" target="_blank" rel="noopener">MIT · The p-n junction</a><a href="https://archive.nptel.ac.in/content/storage2/courses/117102061/pn/PN_3.htm" target="_blank" rel="noopener">NPTEL · Reverse characteristics</a><a href="https://www.ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-fall-2005/5b894bd25d2e677a2b9bdaf11a8b8bd8_lec15.pdf" target="_blank" rel="noopener">MIT 6.012 · 正偏净扩散注入</a></div>
+</dialog>
+
+<script>
+(() => {
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const canvas=$('diagram'), ctx=canvas.getContext('2d');
+ const C={ink:'#172b40',muted:'#536479',line:'#d8e0e9',electron:'#0868bb',hole:'#bb560d',field:'#6d4ac5',current:'#0c7867',p:'#fff2e7',n:'#edf5ff',dep:'#f0ecfb',ion:'#64758b',gold:'#b77a00'};
+ const font='system-ui, -apple-system, "Segoe UI", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif';
+ const chapters=[
+  {short:'辨认四类',en:'Who is who',title:'先分清：种类、起点、当前身份',subtitle:'电子始终是电子；[P] / [N] 始终记录起点。',duration:12,starts:[0,.25,.5,.75],steps:['P 区的空穴','P 区的电子','N 区的电子','N 区的空穴'],texts:[
+   ['P 区空穴：当地的多数载流子','h[P] 是起点在 P 区的空穴。由于 P 区空穴多，它此刻是多子。'],
+   ['P 区电子：当地的少数载流子','e[P] 是起点在 P 区的电子。P 区也有电子，只是数量远少于空穴，因此它此刻是少子。'],
+   ['N 区电子：当地的多数载流子','e[N] 是起点在 N 区的电子。e[P] 与 e[N] 都是电子；标签只帮助你记住它们的起点。'],
+   ['N 区空穴：当地的少数载流子','h[N] 是起点在 N 区的空穴。N 区也有空穴，只是数量远少于电子。下一章开始施加反向偏压。']],takeaway:'先看粒子的 ± 区分电子和空穴，再看 [P] / [N] 记住起点。多子／少子的身份不能只看来源标签。'},
+  {short:'施加反偏',en:'Reverse bias',title:'反偏：耗尽区变宽，总电场增强',subtitle:'P 端接负极，N 端接正极；固定杂质仍留在原位。',duration:12,starts:[0,.2,.5,.8],steps:['原来的结区','接上反偏电源','耗尽区扩展','看清三个变化'],texts:[
+   ['原来的 PN 结已经有内建电场','耗尽区 P 侧留下带负电的受主 A⁻，N 侧留下带正电的施主 D⁺。电场由 N 指向 P，也就是向左。'],
+   ['反偏连接：P 接负，N 接正','反向偏压使多数载流子更难跨结注入。邻近结区的可移动载流子被拉离，暴露出更多固定离化杂质。'],
+   ['耗尽区扩展，总电场增强','虚线是零偏时的耗尽区边界。加反偏后，当前边界向两侧扩展；电场方向仍然由 N 指向 P。'],
+   ['增大的是总电势降，不是重新定义 Vbi','总电势降由 Vbi 增加到 Vbi + VR，耗尽区宽度和最大电场增大。同一温度、掺杂条件下，热平衡内建电势 Vbi 不变。']],takeaway:'反偏提高了多子跨结注入的势垒，但到达耗尽区的少子能够被电场收集。'},
+  {short:'追踪电子',en:'Follow e[P]',title:'只看一个电子：e[P] 从 P 区到 N 区',subtitle:'e[P] 的来源标签不变；电子运动方向向右。',duration:17,starts:[0,.12,.49,.74],steps:['P 区少子出发','中性区先扩散','结区内再漂移','到 N 区成多子'],texts:[
+   ['出发：e[P] 是 P 区的少数载流子','我们只追踪这个电子。淡色空穴是 P 区的本底多子，淡色电子是 N 区的本底多子。'],
+   ['第一段：在 P 型中性区扩散','这个少子电子经历随机运动，逐渐到达耗尽区边界。折线强调扩散不是被耗尽区电场远距离“吸过来”；其他电子也可能先复合。'],
+   ['第二段：进入耗尽区，被电场向右扫出','电场向左，电子带负电，受到的电场力向右。因此电子在耗尽区内产生向 N 区的净漂移。'],
+   ['抵达 N 型中性区：电子属于当地多子','电子仍是同一个 e[P]，起点没有变；但它现在位于 N 区，电子是这里的多数载流子。变的是所在区域对应的身份。']],takeaway:'e[P]：P 区少子 → 中性区扩散 → 耗尽区漂移 → N 区多子。来源标签全程不变。'},
+  {short:'追踪空穴',en:'Follow h[N]',title:'只看一个空穴：h[N] 从 N 区到 P 区',subtitle:'h[N] 的来源标签不变；空穴运动方向向左。',duration:17,starts:[0,.12,.49,.74],steps:['N 区少子出发','中性区先扩散','结区内再漂移','到 P 区成多子'],texts:[
+   ['出发：h[N] 是 N 区的少数载流子','N 区以电子为多子，但也有少量空穴。现在只追踪这个起点在 N 区的空穴 h[N]。'],
+   ['第一段：在 N 型中性区扩散','h[N] 先通过随机运动到达耗尽区边界。这里展示的是能够被结区收集的一条代表性路径。'],
+   ['第二段：进入耗尽区，沿电场向左漂移','空穴带正电，净漂移方向与电场方向一致，因而被扫向 P 区。'],
+   ['抵达 P 型中性区：空穴属于当地多子','它的标签仍是 h[N]，表示起点在 N 区；现在位于 P 区，而空穴是 P 区的多数载流子。']],takeaway:'h[N]：N 区少子 → 中性区扩散 → 耗尽区漂移 → P 区多子。'},
+  {short:'反向电流',en:'Motion & current',title:'两个少子反向运动，电流却朝同一方向',subtitle:'上方追踪电子，下方追踪空穴；电流箭头单独放在器件下方。',duration:17,starts:[0,.12,.49,.74],steps:['两侧少子供给','扩散到结区','电场分别收集','看常规电流'],texts:[
+   ['从两侧分别提供少数载流子','e[P] 起点在 P 区，h[N] 起点在 N 区。两者都来自各自的少数载流子群体，标签全程保留。'],
+   ['中性区中的扩散先把少子送到结区','反偏下的稳态电流不仅取决于扫出有多快，也受少数载流子的供给限制。'],
+   ['电子向右，空穴向左','电场向左：负电子向右漂移，正空穴向左漂移。尽管运动方向相反，两种载流子的电流方向相同。'],
+   ['常规电流都由 N 指向 P','电子电流与电子运动方向相反，向左；空穴电流与空穴运动方向相同，也向左。这里画的是器件内部的反向常规电流。']],takeaway:'反偏：电子运动 P → N；空穴运动 N → P；两者贡献的常规电流都是 N → P。'},
+  {short:'反偏光照',en:'Photocarriers',title:'光照在耗尽区内产生一对新载流子',subtitle:'[光] 标记生成来源；低注入时保持原来的反偏状态。',duration:15,starts:[0,.22,.34,.84],steps:['光子进入','产生电子–空穴对','电场把两者分开','分别到达两侧'],texts:[
+   ['光子在耗尽区内被吸收','这一章专看在耗尽区内产生的光生载流子。图中画出一个被吸收光子的示意路径。'],
+   ['同一吸收事件产生电子–空穴对','e[光] 和 h[光] 来自同一次吸收事件，为便于辨认上下错开绘制。它们刚出现时都在耗尽区内，不强行贴上多子或少子标签。'],
+   ['电子向 N 区，空穴向 P 区','两者产生在有电场的区域，因此可以直接由电场分离并漂移。它们共同形成光电流。'],
+   ['离开结区后，按当地类型判定身份','e[光] 到 N 区，h[光] 到 P 区。在中性区产生的光生少子则需要先扩散到耗尽区，路径与前两章类似。']],takeaway:'光生电子与空穴都能贡献光电流。耗尽区内生成的载流子对不需要先完成一段中性区扩散。'},
+  {short:'正偏·净扩散',en:'Forward bias',title:'正偏：多子净扩散注入',subtitle:'势垒降低，扩散超过反向漂移；总电场仍由 N 指向 P。',duration:18,starts:[0,.18,.58,.91],steps:['起点是多子','净扩散跨结','对侧成少子','扩散与复合'],texts:[
+   ['起点换成两侧多数载流子','这次追踪 N 区多子电子 e[N] 与 P 区多子空穴 h[P]。来源标签与反偏两章不同。'],
+   ['跨结：净扩散注入','势垒降低，扩散超过反向漂移，形成多子的净扩散注入。电子由 N 向 P，空穴由 P 向 N；电场仍向左，电子的漂移分量向右，空穴的漂移分量向左。正偏没有消除漂移。'],
+   ['注入到对侧后，成为非平衡少子','进入对侧中性区后，原来的多子成为非平衡少子。e[N] 到 P 区是少子电子，h[P] 到 N 区是少子空穴；它们在对侧继续扩散。'],
+   ['少子可与当地多子复合','注入的少子可与当地多子复合。动画用 P 区和 N 区的两次复合结束追踪；实际路径和复合时刻各不相同。']],takeaway:'正偏：多子净扩散注入 → 对侧少子扩散与复合。耗尽区内扩散与漂移同时存在；扩散超过反向漂移，形成正向净输运。'}
+ ];
+ let chapter=0,t=0,playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,speed=1,last=0,W=900,H=400,stage=-1,reported='';
+ const state={left:0,right:0,center:0,depletion:0,reverse:0};
+ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+ const mix=(a,b,u)=>a+(b-a)*u;
+ const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+ function rr(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+ function text(s,x,y,size=17,color=C.ink,align='left',weight=400){ctx.font=(weight>=600?600:400)+' '+size+'px '+font;ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y)}
+ function line(x1,y1,x2,y2,color=C.line,width=1,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])}
+ function arrow(x1,y1,x2,y2,color,width=2.5){line(x1,y1,x2,y2,color,width);const a=Math.atan2(y2-y1,x2-x1),r=9;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-r*Math.cos(a-.45),y2-r*Math.sin(a-.45));ctx.lineTo(x2-r*Math.cos(a+.45),y2-r*Math.sin(a+.45));ctx.closePath();ctx.fillStyle=color;ctx.fill()}
+ function pill(s,x,y,color=C.ink,bg='#fff',width){ctx.font='600 17px '+font;let w=width||ctx.measureText(s).width+22;rr(x-w/2,y-15,w,30,7,bg);text(s,x,y,17,color,'center',600)}
+ function carrier(kind,x,y,alpha=1,r=19){ctx.save();ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=kind==='e'?C.electron:C.hole;ctx.fill();text(kind==='e'?'−':'+',x,y-1,r>15?26:17,'#fff','center',650);ctx.restore()}
+ function tracked(obj,emphasis=true){if(obj.hidden)return;ctx.save();ctx.globalAlpha=obj.opacity===undefined?1:obj.opacity;if(emphasis){ctx.beginPath();ctx.arc(obj.x,obj.y,27,0,Math.PI*2);ctx.fillStyle=obj.kind==='e'?'#d9ebfb':'#ffe1c8';ctx.fill()}carrier(obj.kind,obj.x,obj.y,1,19);const color=obj.kind==='e'?C.electron:C.hole;const dual=chapter===0||chapter>=4;const below=obj.labelBelow!==undefined?obj.labelBelow:obj.kind==='h';pill(obj.label,obj.x,obj.y+(dual?(below?43:-43):-43),color,'#fff');if(!dual)pill(obj.badge,obj.x,obj.y+42,C.ink,'#fff');ctx.restore()}
+ function drawIons(l,r){const gap=31;for(let k=-6;k<6;k++){const x=state.center+(k+.5)*gap;if(x<l+14||x>r-14)continue;const y=state.top+14;rr(x-13,y-10,26,20,3,'#e6eaf2','#9da8b8');text(k<0?'A−':'D+',x,y,15,C.ion,'center',500)}}
+ function background(l,r){if(chapter===0)return;const ys=[state.top+46,state.cy,state.bottom-30];for(let i=0;i<6;i++){const row=Math.floor(i/2),f=(i%2===0?.27:.75),xp=mix(62,l-35,f),xn=mix(r+35,W-62,f);carrier('h',xp,ys[row],.2,10);carrier('e',xn,ys[row],.2,10)}}
+ function drawDevice(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);let w0=W*.19,depl=w0;state.reverse=chapter===1?smooth((t-.17)/.5):(chapter>=2&&chapter<=5?1:0);if(chapter===1)depl=mix(w0,W*.34,state.reverse);if(chapter>=2&&chapter<=5)depl=W*.34;if(chapter===6)depl=W*.115;state.center=W/2;state.depletion=depl;state.left=(W-depl)/2;state.right=(W+depl)/2;state.top=96;state.bottom=H-44;state.ey=180;state.hy=Math.min(290,state.bottom-58);state.cy=(state.ey+state.hy)/2;const l=state.left,r=state.right,top=state.top,bot=state.bottom;
+  text('P 区',mix(42,l,.48),21,23,C.ink,'center',600);text('N 区',mix(r,W-42,.52),21,23,C.ink,'center',600);text('空穴是多子 · 电子是少子',mix(42,l,.48),47,15,C.muted,'center');text('电子是多子 · 空穴是少子',mix(r,W-42,.52),47,15,C.muted,'center');text('耗尽区',W/2,21,19,C.ink,'center',600);
+  rr(33,top,W/2-33,bot-top,0,C.p);rr(W/2,top,W/2-33,bot-top,0,C.n);rr(l,top,depl,bot-top,0,C.dep);line(l,top,l,bot,'#b1a1d7',1.5);line(r,top,r,bot,'#b1a1d7',1.5);line(W/2,top,W/2,bot,'#c5c0d1',1,[4,5]);line(33,top,W-33,top);line(33,bot,W-33,bot);rr(23,top,10,bot-top,2,'#7f8c9c');rr(W-33,top,10,bot-top,2,'#7f8c9c');
+  if(chapter===1&&state.reverse>.05){const l0=(W-w0)/2,r0=(W+w0)/2;line(l0,top,l0,bot+6,'#8290a3',1,[5,5]);line(r0,top,r0,bot+6,'#8290a3',1,[5,5]);text('虚线：零偏边界',W-42,bot+23,14,C.muted,'right')}
+  const reverse=chapter>=2&&chapter<=5||(chapter===1&&t>=.2);let poleP=reverse?'−':chapter===6?'+':'',poleN=reverse?'+':chapter===6?'−':'';if(poleP){text('P 端 '+poleP,76,77,16,C.ink,'center',600);text('N 端 '+poleN,W-76,77,16,C.ink,'center',600)}else text('零外加偏压',42,77,14,C.muted);
+  const arrowWidth=chapter===6?1.8:mix(2.2,4,state.reverse);arrow(r-12,83,l+12,83,C.field,arrowWidth);text(chapter===6?'较弱的总电场 E':state.reverse>.2?'增强的总电场 E':'内建电场 E',W/2,61,15,C.field,'center',600);drawIons(l,r);background(l,r);
+  line(l,bot+17,l,bot+25,C.muted,1);line(r,bot+17,r,bot+25,C.muted,1);line(l,bot+22,r,bot+22,C.muted,1);pill(chapter===6?'W < W0':state.reverse>.2?'W > W0':'W0',W/2,bot+23,C.muted,'#fff',92);
+ }
+ const diffX=[0,.14,.08,.29,.2,.44,.35,.59,.5,.72,.64,.87,.8,1];
+ const diffY=[0,-14,9,-7,13,4,-15,9,-4,13,-9,10,-6,0];
+ function polyAt(points,p){p=clamp(p);const z=p*(points.length-1),i=Math.min(points.length-2,Math.floor(z)),f=z-i;return{x:mix(points[i].x,points[i+1].x,f),y:mix(points[i].y,points[i+1].y,f)}}
+ function diffusionPoints(start,end,y,sign=1){return diffX.map((v,i)=>({x:mix(start,end,v),y:y+diffY[i]*sign}))}
+ function path(points,color=C.line,width=2,dashed=true){if(points.length<2)return;ctx.beginPath();ctx.moveTo(points[0].x,points[0].y);for(let i=1;i<points.length;i++)ctx.lineTo(points[i].x,points[i].y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dashed?[4,6]:[]);ctx.stroke();ctx.setLineDash([])}
+ function partial(points,p){if(p<=0)return[];const z=clamp(p)*(points.length-1),n=Math.floor(z),out=points.slice(0,n+1);if(n<points.length-1)out.push(polyAt(points,p));return out}
+ function reverseParticle(kind,y){const isE=kind==='e',start=isE?W*.165:W*.835,entry=isE?state.left:state.right,exit=isE?state.right:state.left,end=isE?W*.835:W*.165;const pts=diffusionPoints(start,entry,y,isE?1:-1),color=isE?C.electron:C.hole;path([...pts,{x:exit,y},{x:end,y}],color,1.4,true);let pos={x:start,y},mode='少子供给';if(t>=.12&&t<.49){const p=(t-.12)/.37;pos=polyAt(pts,p);path(partial(pts,p),color,3,false);mode='扩散 · Diffusion'}else if(t>=.49&&t<.74){const p=(t-.49)/.25;pos={x:mix(entry,exit,p),y};path(pts,color,2.5,false);line(entry,y,pos.x,y,color,3);mode='漂移 · Drift'}else if(t>=.74){const p=clamp((t-.74)/.12);pos={x:mix(exit,end,p),y};path(pts,color,2.5,false);line(entry,y,pos.x,y,color,3);mode=p<1?'离开结区':'抵达对侧准中性区'}
+  let region=pos.x<state.left?'P 区':pos.x>state.right?'N 区':'耗尽区';let role=region==='耗尽区'?'漂移中':region===(isE?'P 区':'N 区')?'少子':'多子';let badge=region==='耗尽区'?'耗尽区 · 漂移':region+' · '+role;
+  if(t>=.49&&t<.74)arrow(isE?state.left+25:state.right-25,y+23,isE?state.right-25:state.left+25,y+23,color,2.4);
+  return{kind,x:pos.x,y:pos.y,label:isE?'e[P]':'h[N]',badge,region,role,mode,source:isE?'起点 P 区':'起点 N 区'}
+ }
+ function identity(){const items=[{kind:'h',label:'h[P]',x:W*.2,y:state.ey,labelBelow:false,badge:'P 区 · 多子',region:'P 区',role:'多子',source:'起点 P 区',mode:'多数载流子'}, {kind:'e',label:'e[P]',x:W*.2,y:state.hy,labelBelow:true,badge:'P 区 · 少子',region:'P 区',role:'少子',source:'起点 P 区',mode:'少数载流子'}, {kind:'e',label:'e[N]',x:W*.8,y:state.ey,labelBelow:false,badge:'N 区 · 多子',region:'N 区',role:'多子',source:'起点 N 区',mode:'多数载流子'}, {kind:'h',label:'h[N]',x:W*.8,y:state.hy,labelBelow:true,badge:'N 区 · 少子',region:'N 区',role:'少子',source:'起点 N 区',mode:'少数载流子'}];items.forEach((o,i)=>{if(i===stage){ctx.beginPath();ctx.arc(o.x,o.y,30+2*Math.sin(t*20),0,Math.PI*2);ctx.strokeStyle=o.kind==='e'?C.electron:C.hole;ctx.lineWidth=2;ctx.stroke()}tracked(o,i===stage)});return[items[stage<0?0:stage]]}
+ function photo(){const cx=W/2,cy=state.cy;let p=clamp(t/.22),photonX=cx+95*(1-p),photonY=mix(state.top+8,cy,p);if(t<.22){ctx.beginPath();for(let i=0;i<=40;i++){const u=i/40,x=mix(cx+95,photonX,u)+7*Math.sin(u*25),y=mix(state.top+8,photonY,u);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle=C.gold;ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(photonX,photonY,7,0,Math.PI*2);ctx.fillStyle=C.gold;ctx.fill();pill('光子 hν',cx+120,state.top+48,C.gold,'#fff')}
+  if(t>=.2&&t<.36){ctx.beginPath();ctx.arc(cx,cy,18+24*smooth((t-.2)/.16),0,Math.PI*2);ctx.strokeStyle='#d7ac49';ctx.lineWidth=2;ctx.stroke()}
+  if(t<.22)return[];const u=clamp((t-.34)/.5),endE=W*.825,endH=W*.175;const e={kind:'e',x:mix(cx+13,endE,u),y:state.ey,label:'e[光]',source:'光生 · 结区',mode:u===0?'刚产生':u===1?'已离开结区':'电场分离与漂移'};const h={kind:'h',x:mix(cx-13,endH,u),y:state.hy,label:'h[光]',source:'光生 · 结区',mode:e.mode};
+  for(const o of[e,h]){o.region=o.x<state.left?'P 区':o.x>state.right?'N 区':'耗尽区';o.role=o.region==='耗尽区'?'光生载流子':'多子';o.badge=o.region==='耗尽区'?'耗尽区 · 光生':o.region+' · 多子';tracked(o)}
+  if(t>=.34){arrow(cx+35,cy,state.right+25,cy,C.electron,2.2);arrow(cx-35,cy,state.left-25,cy,C.hole,2.2)}return[e,h]
+ }
+ function forwardParticle(kind,y){const isE=kind==='e',start=isE?W*.82:W*.18,entry=isE?state.right:state.left,exit=isE?state.left:state.right,end=isE?W*.18:W*.82,color=isE?C.electron:C.hole;let x=start,yy=y,mode='起点：多数载流子';const tail=diffusionPoints(exit,end,y,isE?1:-1);ctx.save();ctx.globalAlpha=.24;path([{x:start,y},{x:entry,y},{x:exit,y},...tail.slice(1)],color,1.4,false);ctx.restore();if(t>=.18&&t<.4){x=mix(start,entry,(t-.18)/.22);mode='向结区供给'}else if(t>=.4&&t<.58){x=mix(entry,exit,(t-.4)/.18);mode='净扩散注入'}else if(t>=.58){const pt=polyAt(tail,clamp((t-.58)/.29));x=pt.x;yy=pt.y;mode='少子扩散 · Diffusion';path(partial(tail,clamp((t-.58)/.29)),color,3,false)}
+  let region=x<state.left?'P 区':x>state.right?'N 区':'耗尽区';let role=region==='耗尽区'?'净扩散注入':region===(isE?'N 区':'P 区')?'多子':'少子';let badge=region==='耗尽区'?'耗尽区 · 净扩散注入':region+' · '+role;let opacity=1;
+  if(t>=.18&&t<.91){arrow(isE?state.right-8:state.left+8,y,isE?state.left+8:state.right-8,y,color,2.8);if(state.hy-state.ey>=80){const dy=isE?y+26:y-26;const x1=isE?state.left+8:state.right-8,x2=isE?state.right-8:state.left+8;line(x1,dy,x2,dy,C.muted,1.6,[4,4]);const head=isE?1:-1;line(x2,dy,x2-head*7,dy-4,C.muted,1.6);line(x2,dy,x2-head*7,dy+4,C.muted,1.6)}}
+  if(t>=.87){const p=clamp((t-.87)/.1);const partnerX=x+(isE?-1:1)*(27*(1-p)+2),partnerY=yy+12*(1-p);carrier(isE?'h':'e',partnerX,partnerY,1-clamp((t-.91)/.07),15);opacity=1-clamp((t-.91)/.07);mode='与当地多子复合'}
+  if(t>=.98){badge='复合完成';role='已复合';region='追踪结束';mode='自由载流子消失';pill('复合完成',x,yy,C.muted,'#fff')}
+  return{kind,x,y:yy,label:isE?'e[N]':'h[P]',badge,region,role,mode,source:isE?'起点 N 区':'起点 P 区',opacity,hidden:t>=.98}
+ }
+ function stageIndex(){const a=chapters[chapter].starts;let n=0;for(let i=0;i<a.length;i++)if(t>=a[i])n=i;return n}
+ function cards(list){const s=list.map(o=>'<article class="carrier-card '+(o.kind==='h'?'hole-card':'')+'"><div><div class="token">'+o.label+'</div><div class="source-label">'+o.source+'</div></div><div><strong>现在：'+(o.region==='追踪结束'?'已复合，追踪结束':o.region+' · '+o.role)+'</strong><div class="mode-label">'+o.mode+'</div></div></article>').join('');if($('carrier-cards').innerHTML!==s)$('carrier-cards').innerHTML=s}
+ function statusStrip(){let s='';if(chapter===0)s='<span><strong>[P] / [N] 只记起点</strong></span><span>颜色与 ± 只区分电子／空穴</span>';else if(chapter===1)s='<span class="field"><strong>E：N → P</strong></span><span>W ↑　|Emax| ↑</span><span>Vbi 不变；总电势降增大</span>';else if(chapter===2)s='<span class="field">电场：N → P</span><span><strong>e[P] 运动：P → N</strong></span><span>来源标签不变</span>';else if(chapter===3)s='<span class="field">电场：N → P</span><span><strong>h[N] 运动：N → P</strong></span><span>来源标签不变</span>';else if(chapter===4||chapter===5)s='<span>电子运动：P → N</span><span>空穴运动：N → P</span><span class="current"><strong>常规电流：N → P</strong></span>';else s='<span><strong>实线：净扩散注入</strong></span><span>'+ (H<362?'漂移分量：见右侧方向表':'虚线箭头：反向漂移分量') +'</span><span class="current">常规电流：P → N</span>';$('current-strip').innerHTML=s}
+ function updateText(force=false){const nextStage=stageIndex();if(force||nextStage!==stage){stage=nextStage;const d=chapters[chapter];$('scene-title').textContent=d.title;$('scene-sub').textContent=d.subtitle;$('chapter-count').textContent=(chapter+1)+' / 7';$('step-title').textContent=(stage+1)+' · '+d.texts[stage][0];$('step-text').textContent=d.texts[stage][1].split('。')[0]+'。';$('detail-title').textContent=d.texts[stage][0];$('detail-text').textContent=d.texts[stage][1];$('mechanism-panel').hidden=chapter!==6;$('takeaway').textContent=d.takeaway;for(const el of $('steps').children)el.setAttribute('aria-pressed',String(+el.dataset.index===stage));statusStrip();const msg=d.title+'。'+d.texts[stage][0]+'。'+d.texts[stage][1];if(msg!==reported){$('accessible-state').textContent=msg;reported=msg}}
+  $('progress').value=Math.round(t*1000);$('clock').textContent=(t*chapters[chapter].duration).toFixed(1)+' / '+chapters[chapter].duration.toFixed(1)+' s';$('play').textContent=playing?'暂停':'播放';$('previous').disabled=chapter===0&&stage===0&&t===0;$('next').disabled=chapter===6&&t>=1;
+ }
+ function render(){updateText();drawDevice();let list=[];if(chapter===0)list=identity();else if(chapter===1){text('固定离子位置不变',W/2,state.cy-12,16,C.ion,'center');if(state.reverse>.1){arrow(state.left-9,state.cy+20,state.left-45,state.cy+20,C.hole,2);arrow(state.right+9,state.cy+20,state.right+45,state.cy+20,C.electron,2)}}else if(chapter===2){const e=reverseParticle('e',state.cy);tracked(e);list=[e]}else if(chapter===3){const h=reverseParticle('h',state.cy);tracked(h);list=[h]}else if(chapter===4){const e=reverseParticle('e',state.ey),h=reverseParticle('h',state.hy);tracked(e);tracked(h);list=[e,h]}else if(chapter===5)list=photo();else {const e=forwardParticle('e',state.ey),h=forwardParticle('h',state.hy);tracked(e);tracked(h);list=[e,h]}
+  cards(list);canvas.setAttribute('aria-label',chapters[chapter].title+'。'+chapters[chapter].texts[stage][0]+(list.length?'。'+list.map(o=>o.label+'：'+o.badge).join('；'):''));
+ }
+ function buildSteps(){const d=chapters[chapter];$('steps').innerHTML='';d.steps.forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.className='step';b.dataset.index=i;b.innerHTML='<span class="step-num">'+(i+1)+'</span><span class="step-label">'+label+'</span>';b.title=label;b.setAttribute('aria-label',(i+1)+' '+label);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{t=d.starts[i]+.001;playing=false;render()});$('steps').appendChild(b)})}
+ function setChapter(n,reset=true){chapter=clamp(n,0,6);if(reset)t=0;stage=-1;$('chapters').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chapter)));buildSteps();updateText(true);render()}
+ chapters.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.className='chapter';b.dataset.index=i;b.innerHTML='<b><span class="num">'+(i+1)+'.</span> '+d.short+'</b><span class="en">'+d.en+'</span>';b.setAttribute('aria-pressed',String(i===0));b.addEventListener('click',()=>setChapter(i));$('chapters').appendChild(b)});
+ $('play').addEventListener('click',()=>{if(t>=1){if(chapter===6)setChapter(0);else t=0}playing=!playing;last=0;render()});
+ $('speed').addEventListener('change',e=>{speed=Number(e.target.value)});
+ $('progress').addEventListener('input',e=>{playing=false;t=Number(e.target.value)/1000;render()});
+ $('previous').addEventListener('click',()=>{playing=false;const d=chapters[chapter];if(t>d.starts[stage]+.025)t=d.starts[stage];else if(stage>0)t=d.starts[stage-1]+.001;else if(chapter>0){setChapter(chapter-1);t=chapters[chapter].starts[3]+.001}render()});
+ $('next').addEventListener('click',()=>{playing=false;if(stage<3)t=chapters[chapter].starts[stage+1]+.001;else if(t<1)t=1;else if(chapter<6)setChapter(chapter+1);render()});
+ function resize(){const view=$('diagram-viewport');W=Math.max(640,Math.round(view.clientWidth));H=Math.max(340,Math.min(500,Math.floor(view.clientHeight||400)));const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);updateText(true);render()}
+ function showHelp(){playing=false;render();$('info-dialog').showModal()}
+ $('help').addEventListener('click',showHelp);$('close-help').addEventListener('click',()=>$('info-dialog').close());
+ document.addEventListener('keydown',event=>{if($('info-dialog').open)return;const tag=event.target&&event.target.tagName;if(event.repeat||['INPUT','SELECT','TEXTAREA'].includes(tag))return;if(event.code==='Space'){event.preventDefault();$('play').click()}else if(event.key==='ArrowRight'){event.preventDefault();$('next').click()}else if(event.key==='ArrowLeft'){event.preventDefault();$('previous').click()}});
+ new ResizeObserver(resize).observe($('diagram-viewport'));
+ document.addEventListener('visibilitychange',()=>{last=0});
+ function frame(now){if(!last)last=now;const dt=Math.min(.1,(now-last)/1000);last=now;if(playing&&!document.hidden){t=Math.min(1,t+dt*speed/chapters[chapter].duration);if(t>=1){if($('auto').checked&&chapter<6)setChapter(chapter+1);else playing=false}render()}requestAnimationFrame(frame)}
+ setChapter(0);resize();requestAnimationFrame(frame);
+ // Deterministic preview interface. Time is pedagogical animation progress, never physical transit time.
+ window.PNAnimation={set:(c,p=0)=>{playing=false;setChapter(c);t=clamp(p);render()},get:()=>({chapter,t,stage,playing,width:W,height:H,labels:[...$('carrier-cards').querySelectorAll('strong')].map(n=>n.textContent)})};
+})();
+</script>
+</body>
+</html>
